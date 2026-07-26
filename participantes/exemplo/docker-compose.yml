@@ -1,0 +1,28 @@
+# Exemplo de docker-compose de entrega.
+#
+# Diferença para o de desenvolvimento: aqui a API usa `image:` apontando para uma imagem
+# pública no Docker Hub. `build:` não é aceito — a avaliação não compila o seu código.
+
+services:
+  api:
+    image: mariasouza/desafio-4tech-api:1.0.0
+    ports:
+      - "9999:8080"
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=desafio;Username=desafio;Password=desafio"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: desafio
+      POSTGRES_USER: desafio
+      POSTGRES_PASSWORD: desafio
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desafio -d desafio"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
