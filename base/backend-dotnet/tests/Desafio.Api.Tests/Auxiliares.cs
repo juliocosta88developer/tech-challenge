@@ -18,6 +18,18 @@ public static class Planos
     public static readonly Guid Inexistente = Guid.Parse("99999999-9999-9999-9999-999999999999");
 }
 
+/// <summary>
+/// Beneficiário inserido diretamente no banco pela preparação de cenário. Independente da
+/// entidade de domínio de propósito, para não acoplar os testes à sua modelagem.
+/// </summary>
+public sealed record BeneficiarioSemeado(
+    Guid Id,
+    string NomeCompleto,
+    string Cpf,
+    DateOnly DataNascimento,
+    string Status,
+    Guid PlanoId);
+
 public static class GeradorDeCpf
 {
     /// <summary>

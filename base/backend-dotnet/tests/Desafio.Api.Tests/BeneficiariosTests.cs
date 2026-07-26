@@ -1,6 +1,4 @@
 using System.Net;
-using Desafio.Api.Dominio;
-
 namespace Desafio.Api.Tests;
 
 [Collection(ColecaoDaApi.Nome)]
@@ -198,9 +196,9 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Listar_deve_combinar_os_filtros_de_status_e_plano()
     {
-        await fixture.SemearBeneficiariosAsync(4, Planos.Bronze, StatusBeneficiario.ATIVO, 100);
-        await fixture.SemearBeneficiariosAsync(6, Planos.Bronze, StatusBeneficiario.INATIVO, 200);
-        await fixture.SemearBeneficiariosAsync(3, Planos.Prata, StatusBeneficiario.ATIVO, 300);
+        await fixture.SemearBeneficiariosAsync(4, Planos.Bronze, "ATIVO", 100);
+        await fixture.SemearBeneficiariosAsync(6, Planos.Bronze, "INATIVO", 200);
+        await fixture.SemearBeneficiariosAsync(3, Planos.Prata, "ATIVO", 300);
 
         var corpo = await (await Client.GetAsync(
             $"/beneficiarios?tamanho=50&status=ATIVO&plano_id={Planos.Bronze}")).CorpoAsync();
@@ -231,7 +229,7 @@ public class BeneficiariosTests(ApiFixture fixture) : IAsyncLifetime
     public async Task Atualizar_dados_de_beneficiario_inativo_deve_devolver_200()
     {
         var beneficiario = (await fixture.SemearBeneficiariosAsync(
-            1, Planos.Bronze, StatusBeneficiario.INATIVO, 500)).Single();
+            1, Planos.Bronze, "INATIVO", 500)).Single();
 
         var resposta = await Client.PutAsync($"/beneficiarios/{beneficiario.Id}", Http.Json(new
         {

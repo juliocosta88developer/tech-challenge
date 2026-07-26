@@ -78,34 +78,43 @@ public sealed class ApiFixture : IAsyncLifetime
 
     /// <summary>
     /// Insere beneficiários direto no banco, sem passar pela API. Usado como preparação de
-    /// cenário, para que o teste não dependa do endpoint que ele mesmo está verificando.
+    /// cenário, para que um teste de leitura não dependa do endpoint de criação.
+    ///
+    /// A inserção é por SQL de propósito: assim a preparação continua funcionando qualquer que
+    /// seja a modelagem que você der à entidade de domínio.
     /// </summary>
-    public async Task<IReadOnlyList<Beneficiario>> SemearBeneficiariosAsync(
+    public async Task<IReadOnlyList<BeneficiarioSemeado>> SemearBeneficiariosAsync(
         int quantidade,
         Guid? planoId = null,
-        StatusBeneficiario status = StatusBeneficiario.ATIVO,
+        string status = "ATIVO",
         int primeiraSemente = 1)
     {
-        var beneficiarios = Enumerable.Range(primeiraSemente, quantidade)
-            .Select(semente => new Beneficiario
-            {
-                Id = Guid.NewGuid(),
-                NomeCompleto = $"Beneficiario {semente:D4}",
-                Cpf = GeradorDeCpf.Gerar(semente),
-                DataNascimento = new DateOnly(1990, 1, 1).AddDays(semente),
-                Status = status,
-                PlanoId = planoId ?? Planos.Bronze,
-                DataCadastro = DateTime.UtcNow
-            })
+        var semeados = Enumerable.Range(primeiraSemente, quantidade)
+            .Select(semente => new BeneficiarioSemeado(
+                Guid.NewGuid(),
+                $"Beneficiario {semente:D4}",
+                GeradorDeCpf.Gerar(semente),
+                new DateOnly(1990, 1, 1).AddDays(semente),
+                status,
+                planoId ?? Planos.Bronze))
             .ToList();
 
         await UsarBancoAsync(async db =>
         {
-            db.Beneficiarios.AddRange(beneficiarios);
-            await db.SaveChangesAsync();
+            foreach (var b in semeados)
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"""
+                     INSERT INTO "Beneficiarios"
+                       ("Id", "NomeCompleto", "Cpf", "DataNascimento", "Status", "PlanoId", "DataCadastro")
+                     VALUES
+                       ({b.Id}, {b.NomeCompleto}, {b.Cpf}, {b.DataNascimento}, {b.Status},
+                        {b.PlanoId}, {DateTime.UtcNow})
+                     """);
+            }
         });
 
-        return beneficiarios;
+        return semeados;
     }
 }
 
