@@ -25,6 +25,22 @@ Para derrubar tudo, incluindo os dados:
 docker compose down -v
 ```
 
+## Suíte de testes
+
+```bash
+dotnet test
+```
+
+Os testes sobem um PostgreSQL descartável em container, via Testcontainers, e a API apontando
+para ele. **O Docker precisa estar rodando**, mas não é necessário subir o `docker-compose`
+antes: a suíte cria e destrói o próprio banco, sem tocar no ambiente de desenvolvimento.
+
+Na largada a suíte tem falhas. Elas são o mapa do que falta fazer: parte aponta defeito no
+código existente, parte aponta funcionalidade ainda não implementada. A entrega esperada é
+com tudo verde.
+
+Os testes que você escrever para o que criar entram no mesmo projeto.
+
 ## Rodando fora do Docker
 
 Requer .NET SDK 10 e um PostgreSQL acessível. Ajuste `ConnectionStrings:Postgres` em
