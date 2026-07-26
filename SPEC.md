@@ -1,4 +1,4 @@
-# Especificação — API de Beneficiários
+# Especificação - API de Beneficiários
 
 Sistema de cadastro de beneficiários de planos de saúde. Esta especificação descreve o
 comportamento esperado da API. O repositório já contém parte da implementação: o módulo de
@@ -66,6 +66,12 @@ inacessível.
 `POST` e `PUT` aceitam apenas `nome` e `codigo_registro_ans`. Nome ou código já usados por
 outro plano resultam em `409`.
 
+**`DELETE /planos/{id}`** é uma exclusão lógica. O plano é marcado como excluído e o
+registro permanece no banco, preservando o vínculo dos beneficiários já cadastrados. A
+partir daí o plano deixa de aparecer em `GET /planos`, e `GET /planos/{id}` passa a
+responder `404`. Excluir um plano já excluído também responde `404`. O nome e o código de
+registro ANS de um plano excluído continuam ocupados: um novo plano não pode reutilizá-los.
+
 ### 2.3 Beneficiários
 
 | Método | Rota | Resposta |
@@ -90,10 +96,19 @@ ter efeito algum sobre o registro criado.
 `status`. O `cpf` não é alterável e é ignorado quando enviado. Um `plano_id` inexistente
 resulta em `422`.
 
-Beneficiário com status `INATIVO` não pode ter seus dados atualizados: nesse caso a API
-responde `409`.
+Beneficiário com status `INATIVO` é um registro congelado: seus dados cadastrais não podem
+ser alterados, e uma tentativa de alteração responde `409`. A mudança de `status` continua
+permitida, para que o beneficiário possa ser reativado.
 
-**`DELETE /beneficiarios/{id}`** remove o beneficiário e responde `204`.
+**`DELETE /beneficiarios/{id}`** é uma exclusão lógica, no mesmo modelo de Planos. O
+beneficiário é marcado como excluído e o registro permanece no banco. A partir daí ele
+deixa de aparecer em `GET /beneficiarios` e de ser contabilizado no `total` da listagem,
+e `GET /beneficiarios/{id}`, `PUT` e `DELETE` sobre ele respondem `404`. O CPF continua
+ocupado: cadastrar um novo beneficiário com o CPF de um beneficiário excluído resulta em
+`409`.
+
+Exclusão e situação são conceitos distintos. Um beneficiário `INATIVO` continua existindo,
+aparece na listagem e é acessível por `id`; um beneficiário excluído não.
 
 ---
 
@@ -104,7 +119,7 @@ responde `409`.
 | Parâmetro | Tipo | Descrição |
 | --- | --- | --- |
 | `pagina` | inteiro ≥ 1 | página desejada. Quando ausente, `1` |
-| `tamanho` | inteiro entre 1 e 100 | quantidade de itens por página. Quando ausente, **10** |
+| `tamanho` | inteiro entre 1 e 100 | quantidade de itens por página. Quando ausente, 10 |
 | `status` | `ATIVO` \| `INATIVO` | filtra por situação |
 | `plano_id` | UUID | filtra por plano |
 
@@ -129,7 +144,7 @@ vazio e o `total` correto. Valores de `pagina` menores que 1 ou de `tamanho` for
 intervalo de 1 a 100 resultam em `400`.
 
 A listagem precisa responder em tempo constante em relação ao número de registros
-retornados — a quantidade de consultas ao banco não pode crescer com a quantidade de itens
+retornados  a quantidade de consultas ao banco não pode crescer com a quantidade de itens
 da página.
 
 ---
@@ -149,7 +164,10 @@ da página.
 ### 4.2 Vínculo com plano
 
 Todo beneficiário pertence a um plano existente. Criar ou atualizar um beneficiário
-apontando para um plano inexistente é rejeitado com `422`.
+apontando para um plano inexistente é rejeitado com `422`. Plano excluído logicamente conta
+como inexistente para esse efeito: não pode ser referenciado por novos beneficiários nem por
+atualizações. Beneficiários que já apontavam para o plano no momento da exclusão continuam
+válidos e permanecem vinculados a ele.
 
 ### 4.3 Situação
 
