@@ -1,7 +1,8 @@
-# Código base — API de Beneficiários (.NET 10)
+# Código base da API de Beneficiários (.NET 10)
 
-Ponto de partida do desafio backend. A especificação do comportamento esperado está em
-[`SPEC.md`](../../SPEC.md), na raiz do repositório.
+Ponto de partida do desafio. A especificação do comportamento esperado está em
+[`SPEC.md`](../../SPEC.md), na raiz do repositório. A interface web que consome esta API está
+descrita em [`SPEC-FRONTEND.md`](../../SPEC-FRONTEND.md) e você constrói do zero.
 
 ## Como rodar
 

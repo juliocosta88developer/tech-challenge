@@ -1,7 +1,8 @@
 # Exemplo de docker-compose de entrega.
 #
-# Diferença para o de desenvolvimento: aqui a API usa `image:` apontando para uma imagem
-# pública no Docker Hub. `build:` não é aceito — a avaliação não compila o seu código.
+# Diferença para o de desenvolvimento: aqui a API e a interface web usam `image:` apontando
+# para imagens públicas no Docker Hub. `build:` não é aceito, porque a avaliação não compila
+# o seu código.
 
 services:
   api:
@@ -13,6 +14,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: mariasouza/desafio-4tech-web:1.0.0
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
     restart: unless-stopped
 
   postgres:

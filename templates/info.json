@@ -2,8 +2,8 @@
   "identificador": "maria-souza",
   "nome": "Maria Souza",
   "email": "maria.souza@exemplo.com",
-  "trilha": "backend-junior",
   "repositorio_fonte": "https://github.com/mariasouza/desafio-4tech",
-  "imagem_docker": "mariasouza/desafio-4tech-api:1.0.0",
-  "stack": ["dotnet-10", "postgres-17"]
+  "imagem_api": "mariasouza/desafio-4tech-api:1.0.0",
+  "imagem_web": "mariasouza/desafio-4tech-web:1.0.0",
+  "stack": ["dotnet-10", "postgres-17", "angular-20"]
 }

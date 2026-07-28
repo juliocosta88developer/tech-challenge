@@ -25,11 +25,11 @@ dotnet test
 
 Parte passa, parte falha. As falhas são o seu mapa: algumas apontam defeito no código
 existente, outras apontam funcionalidade que ainda não existe. Nem todo defeito tem teste
-vermelho apontando — alguns só aparecem lendo a [`SPEC.md`](../SPEC.md) e o código.
+vermelho apontando. Alguns só aparecem lendo a [`SPEC.md`](../SPEC.md) e o código.
 
 ## 3. Crie o seu repositório
 
-O desafio não usa fork. Crie um repositório **público** seu e leve o conteúdo de
+O desafio não usa fork. Crie um repositório público seu e leve o conteúdo de
 `base/backend-dotnet/` para lá:
 
 ```bash
@@ -44,28 +44,46 @@ git push -u origin main
 ```
 
 Trabalhe com commits pequenos e mensagens que expliquem o porquê. O histórico é lido na
-avaliação e é assunto de entrevista.
+avaliação e vira assunto de entrevista.
 
-## 4. Faça o trabalho
+## 4. Faça o trabalho na API
 
 Corrija os defeitos, implemente o que falta seguindo a `SPEC.md`, escreva testes para o que
 criar e deixe `dotnet test` verde.
 
-Enquanto trabalha, vá preenchendo o `DECISOES.md` — é muito mais fácil registrar na hora do
-que reconstruir de memória no último dia. Os modelos de `DECISOES.md` e `USO-DE-IA.md` estão
-em [`../templates/`](../templates/).
+Enquanto trabalha, vá preenchendo o `DECISOES.md`. É bem mais fácil registrar na hora do que
+reconstruir de memória no último dia. Os modelos de `DECISOES.md` e `USO-DE-IA.md` estão em
+[`../templates/`](../templates/).
 
-## 5. Publique a imagem
+## 5. Construa a interface web
+
+Siga a [`SPEC-FRONTEND.md`](../SPEC-FRONTEND.md). O escopo é pequeno: listagem com filtros e
+paginação, mais o formulário de cadastro e edição.
+
+Guarde o projeto Angular no mesmo repositório, em uma pasta separada. Alguma coisa assim
+funciona bem:
+
+```
+desafio-4tech/
+├── api/     (o que veio de base/backend-dotnet)
+└── web/     (o projeto Angular)
+```
+
+## 6. Publique as imagens
 
 ```bash
 docker login
+
 docker buildx build --platform linux/amd64,linux/arm64 \
-  -t <seu-usuario>/desafio-4tech-api:1.0.0 --push .
+  -t <seu-usuario>/desafio-4tech-api:1.0.0 --push ./api
+
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t <seu-usuario>/desafio-4tech-web:1.0.0 --push ./web
 ```
 
-Confirme que a imagem ficou **pública** na sua conta do Docker Hub.
+Confirme que as duas ficaram públicas na sua conta do Docker Hub.
 
-## 6. Monte a pasta de entrega
+## 7. Monte a pasta de entrega
 
 De volta ao clone deste repositório, em um branch novo:
 
@@ -78,16 +96,16 @@ Copie [`../participantes/exemplo/`](../participantes/exemplo/) como ponto de par
 os três arquivos. O `docker-compose.yml` da entrega é diferente do de desenvolvimento: ele
 usa `image:` em vez de `build:`.
 
-## 7. Verifique
+## 8. Verifique
 
 ```bash
 ./verificar.sh participantes/<seu-identificador>
 ```
 
-Rode com o Docker limpo, sem containers do desafio rodando, para reproduzir o que a avaliação
+Rode com o Docker limpo, sem containers do desafio de pé, para reproduzir o que a avaliação
 faz. Se falhar, corrija e publique uma nova tag da imagem.
 
-## 8. Abra o Pull Request
+## 9. Abra o Pull Request
 
 ```bash
 git add participantes/<seu-identificador>
@@ -98,11 +116,12 @@ git push origin entrega/<seu-identificador>
 Abra o PR contra a `main` deste repositório. O título é `Entrega <seu-identificador>`.
 
 Uma verificação automática confere a estrutura da entrega e comenta no PR se algo estiver
-fora do formato. Enquanto estiver dentro do prazo, você pode corrigir e dar push à vontade —
-vale sempre o último commit dentro do prazo.
+fora do formato. Enquanto estiver dentro do prazo, você pode corrigir e dar push à vontade.
+Vale sempre o último commit dentro do prazo.
 
-## 9. Depois do PR
+## 10. Depois do PR
 
-Não há aprovação nem merge: nenhum PR é mesclado. A 4Tech entra em contato com o resultado.
-Se você for para a entrevista, prepare o ambiente para rodar a aplicação ao vivo na sua
-máquina.
+Não há aprovação nem merge, nenhum PR é mesclado. A 4Tech entra em contato com o resultado.
+
+Se você for para a entrevista, prepare o ambiente para subir a aplicação ao vivo na sua
+máquina e apresentar a interface funcionando.

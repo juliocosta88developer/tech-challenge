@@ -1,6 +1,6 @@
 # Decisões
 
-> Modelo. Copie para a raiz do **seu** repositório e preencha enquanto trabalha — é bem mais
+> Modelo. Copie para a raiz do **seu** repositório e preencha enquanto trabalha. É bem mais
 > fácil registrar na hora do que reconstruir de memória no último dia. Apague estas linhas.
 
 ## Defeitos que encontrei no código base

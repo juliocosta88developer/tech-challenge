@@ -5,7 +5,7 @@
 #   ./verificar.sh participantes/<identificador>
 #
 # Sobe o docker-compose da pasta informada, espera a aplicação responder e exercita as rotas
-# principais contra a SPEC.md. Cobre o contrato básico — não é tudo o que é avaliado.
+# principais contra a SPEC.md. Cobre o contrato básico, não tudo o que é avaliado.
 #
 # Opções:
 #   --manter   não derruba os containers ao final (para depurar)
@@ -13,10 +13,12 @@
 set -uo pipefail
 
 BASE="http://localhost:9999"
+WEB="http://localhost:4200"
 PLANO_BRONZE="11111111-1111-1111-1111-111111111111"
 PLANO_PRATA="22222222-2222-2222-2222-222222222222"
 PLANO_INEXISTENTE="99999999-9999-9999-9999-999999999999"
 ESPERA_MAXIMA=120
+ESPERA_WEB=90
 
 MANTER=0
 PASTA=""
@@ -87,7 +89,7 @@ espera_status() {
   if [ "$STATUS" = "$esperado" ]; then
     passou "$desc"
   else
-    falhou "$desc" "esperado $esperado, recebido $STATUS — corpo: $(printf '%s' "$CORPO" | head -c 160)"
+    falhou "$desc" "esperado $esperado, recebido $STATUS. Corpo: $(printf '%s' "$CORPO" | head -c 160)"
   fi
 }
 
@@ -100,7 +102,7 @@ beneficiario() {
 
 limpar() {
   if [ "$MANTER" = "1" ]; then
-    printf "\n%scontainers mantidos de pé%s — derrube com: (cd %s && docker compose down -v)\n" \
+    printf "\n%scontainers mantidos de pé%s. Derrube com: (cd %s && docker compose down -v)\n" \
       "$AMARELO" "$ZERA" "$PASTA"
   else
     (cd "$PASTA" && docker compose down -v >/dev/null 2>&1)
@@ -131,7 +133,7 @@ if [ -f "$PASTA/info.json" ]; then
   if jq empty "$PASTA/info.json" >/dev/null 2>&1; then
     passou "info.json é JSON válido"
     faltando="$(jq -r '
-      ["identificador","nome","email","trilha","repositorio_fonte","imagem_docker","stack"]
+      ["identificador","nome","email","repositorio_fonte","imagem_api","imagem_web","stack"]
       - (to_entries | map(select(.value != null and .value != "" and .value != []) | .key))
       | join(", ")' "$PASTA/info.json")"
     if [ -z "$faltando" ]; then
@@ -159,9 +161,15 @@ if [ -f "$PASTA/docker-compose.yml" ]; then
   fi
 
   if grep -q '9999' "$PASTA/docker-compose.yml"; then
-    passou "docker-compose expõe a porta 9999"
+    passou "docker-compose expõe a porta 9999 para a API"
   else
-    falhou "docker-compose expõe a porta 9999"
+    falhou "docker-compose expõe a porta 9999 para a API"
+  fi
+
+  if grep -q '4200' "$PASTA/docker-compose.yml"; then
+    passou "docker-compose expõe a porta 4200 para a interface web"
+  else
+    falhou "docker-compose expõe a porta 4200 para a interface web"
   fi
 
   if grep -Eq '^\s*privileged\s*:\s*true' "$PASTA/docker-compose.yml"; then
@@ -201,11 +209,29 @@ for _ in $(seq 1 "$ESPERA_MAXIMA"); do
 done
 
 if [ "$pronto" = "1" ]; then
-  passou "aplicação respondeu em /health"
+  passou "API respondeu em /health"
 else
-  falhou "aplicação respondeu em /health" "não respondeu 200 em ${ESPERA_MAXIMA}s"
+  falhou "API respondeu em /health" "não respondeu 200 em ${ESPERA_MAXIMA}s"
   (cd "$PASTA" && docker compose logs --tail 30 2>&1 | sed 's/^/        /')
   exit 1
+fi
+
+printf "  ...  aguardando %s (até %ss)\n" "$WEB" "$ESPERA_WEB"
+web_pronto=0
+for _ in $(seq 1 "$ESPERA_WEB"); do
+  codigo="$(curl -s -o /dev/null -w '%{http_code}' "$WEB" 2>/dev/null)"
+  if [ "$codigo" = "200" ]; then web_pronto=1; break; fi
+  sleep 1
+done
+
+if [ "$web_pronto" = "1" ]; then
+  if curl -s "$WEB" | grep -qi "<html\|<!doctype"; then
+    passou "interface web responde e serve HTML"
+  else
+    falhou "interface web responde e serve HTML" "respondeu 200 mas o corpo não parece HTML"
+  fi
+else
+  falhou "interface web responde em $WEB" "não respondeu 200 em ${ESPERA_WEB}s"
 fi
 
 # ---------------------------------------------------------------- contrato
@@ -239,13 +265,13 @@ fi
 espera_status "GET /planos/{id} devolve o plano" GET "/planos/$PLANO_BRONZE" 200
 espera_status "GET /planos/{id} inexistente devolve 404" GET "/planos/$PLANO_INEXISTENTE" 404
 
-secao "Beneficiários — criação"
+secao "Beneficiários, criação"
 
 requisicao POST /beneficiarios "$(beneficiario 'Maria Aparecida da Silva' '52998224725')"
 if [ "$STATUS" = "201" ]; then
   passou "POST devolve 201"
 else
-  falhou "POST devolve 201" "recebido $STATUS — corpo: $(printf '%s' "$CORPO" | head -c 160)"
+  falhou "POST devolve 201" "recebido $STATUS. Corpo: $(printf '%s' "$CORPO" | head -c 160)"
 fi
 
 if printf '%s' "$CABECALHOS" | grep -iq '^location:'; then
@@ -273,7 +299,7 @@ espera_status "POST com CPF inválido devolve 400" POST /beneficiarios 400 \
 espera_status "POST sem campo obrigatório devolve 400" POST /beneficiarios 400 \
   "{\"cpf\":\"39053344705\",\"data_nascimento\":\"1990-05-12\",\"plano_id\":\"$PLANO_BRONZE\"}"
 
-secao "Beneficiários — consulta, atualização e exclusão"
+secao "Beneficiários, consulta, atualização e exclusão"
 
 if [ -n "$ID_CRIADO" ] && [ "$ID_CRIADO" != "null" ]; then
   espera_status "GET /beneficiarios/{id} devolve o beneficiário" GET "/beneficiarios/$ID_CRIADO" 200
@@ -297,7 +323,7 @@ fi
 espera_status "GET /beneficiarios/{id} inexistente devolve 404" \
   GET "/beneficiarios/$PLANO_INEXISTENTE" 404
 
-secao "Beneficiários — listagem"
+secao "Beneficiários, listagem"
 
 requisicao POST /beneficiarios "$(beneficiario 'Ana Lima' '16899535009' "$PLANO_BRONZE")"
 requisicao POST /beneficiarios "$(beneficiario 'Bruno Reis' '87748248800' "$PLANO_BRONZE")"
@@ -309,7 +335,7 @@ if [ "$STATUS" = "200" ] &&
   passou "listagem devolve o envelope paginado"
 else
   falhou "listagem devolve o envelope paginado" \
-    "status $STATUS — corpo: $(printf '%s' "$CORPO" | head -c 160)"
+    "status $STATUS. Corpo: $(printf '%s' "$CORPO" | head -c 160)"
 fi
 
 if [ "$(json '.total')" = "3" ]; then

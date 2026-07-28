@@ -87,10 +87,10 @@ registro ANS de um plano excluído continuam ocupados: um novo plano não pode r
 responsabilidade do servidor: mesmo que o cliente os envie, os valores enviados não podem
 ter efeito algum sobre o registro criado.
 
-- `400` — corpo inválido: campo obrigatório ausente, CPF fora do formato ou inválido, data
-  de nascimento no futuro.
-- `409` — já existe beneficiário com o mesmo CPF.
-- `422` — o `plano_id` informado não corresponde a nenhum plano existente.
+- `400`: corpo inválido. Campo obrigatório ausente, CPF fora do formato ou inválido, data de
+  nascimento no futuro.
+- `409`: já existe beneficiário com o mesmo CPF.
+- `422`: o `plano_id` informado não corresponde a nenhum plano existente.
 
 **`PUT /beneficiarios/{id}`** atualiza `nome_completo`, `data_nascimento`, `plano_id` e
 `status`. O `cpf` não é alterável e é ignorado quando enviado. Um `plano_id` inexistente
@@ -226,11 +226,11 @@ registros. Nenhum beneficiário é criado na carga inicial.
 | --- | --- |
 | Health check | pronto |
 | Planos | pronto, em conformidade com esta especificação. Serve de referência de padrão |
-| Beneficiários — `POST` | existe, com defeitos |
-| Beneficiários — `GET /beneficiarios` | existe, com defeitos |
-| Beneficiários — `GET /beneficiarios/{id}` | não implementado |
-| Beneficiários — `PUT` | não implementado |
-| Beneficiários — `DELETE` | não implementado |
+| Beneficiários, `POST` | existe, com defeitos |
+| Beneficiários, `GET /beneficiarios` | existe, com defeitos |
+| Beneficiários, `GET /beneficiarios/{id}` | não implementado |
+| Beneficiários, `PUT` | não implementado |
+| Beneficiários, `DELETE` | não implementado |
 | Paginação e filtros | não implementados |
 
 O módulo de Planos é o padrão da casa: estrutura de camadas, tratamento de erro, validação e

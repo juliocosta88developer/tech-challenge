@@ -8,7 +8,7 @@ name: Triagem da entrega
 #   NADA VINDO DO PULL REQUEST É EXECUTADO AQUI.
 #
 # O checkout é da branch base (código nosso, revisado). Os três arquivos da entrega são
-# baixados pela API e tratados como dado — lidos, nunca rodados. Nenhum `docker compose up`,
+# baixados pela API e tratados como dado, lidos e nunca rodados. Nenhum `docker compose up`,
 # nenhum build, nenhum script do candidato. Subir a aplicação do candidato é código
 # arbitrário e acontece só na esteira privada, em runner isolado e sem secrets.
 

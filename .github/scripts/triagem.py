@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Portão 0 — triagem estrutural da entrega.
+Portão 0: triagem estrutural da entrega.
 
     python3 .github/scripts/triagem.py --pr <numero>
 
@@ -26,8 +26,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "4Tech-Digital-Solutions/tech-challen
 API = f"https://api.github.com/repos/{REPO}"
 IDENTIFICADOR = re.compile(r"^[a-z0-9][a-z0-9-]{2,38}$")
 OBRIGATORIOS = ("docker-compose.yml", "info.json", "README.md")
-CAMPOS = ("identificador", "nome", "email", "trilha", "repositorio_fonte",
-          "imagem_docker", "stack")
+CAMPOS = ("identificador", "nome", "email", "repositorio_fonte",
+          "imagem_api", "imagem_web", "stack")
 
 problemas = []
 avisos = []
@@ -134,10 +134,11 @@ def main():
                                            "https://bitbucket.org/")):
             avisos.append(f"o `repositorio_fonte` não parece uma URL de repositório: `{fonte}`")
 
-        imagem = str(info.get("imagem_docker") or "")
-        if imagem and ":" not in imagem:
-            falha(f"a `imagem_docker` precisa incluir a tag, por exemplo `usuario/imagem:1.0.0`. "
-                  f"Recebido: `{imagem}`")
+        for campo in ("imagem_api", "imagem_web"):
+            imagem = str(info.get(campo) or "")
+            if imagem and ":" not in imagem:
+                falha(f"a `{campo}` precisa incluir a tag, por exemplo "
+                      f"`usuario/imagem:1.0.0`. Recebido: `{imagem}`")
 
     # ------------------------------------------------------------- compose
     compose = baixar(repo_head, sha, f"{base}/docker-compose.yml")
@@ -146,21 +147,26 @@ def main():
     else:
         if re.search(r"^\s*build\s*:", compose, re.M):
             falha("o `docker-compose.yml` usa `build:`. A entrega precisa usar `image:` "
-                  "apontando para uma imagem pública no Docker Hub — a avaliação não compila "
+                  "apontando para uma imagem pública no Docker Hub, porque a avaliação não compila "
                   "o seu código.")
         if not re.search(r"^\s*image\s*:", compose, re.M):
             falha("o `docker-compose.yml` não declara nenhuma `image:`.")
         if "9999" not in compose:
-            falha("o `docker-compose.yml` não expõe a porta `9999`.")
+            falha("o `docker-compose.yml` não expõe a porta `9999`, onde a API precisa "
+                  "responder.")
+        if "4200" not in compose:
+            falha("o `docker-compose.yml` não expõe a porta `4200`, onde a interface web "
+                  "precisa responder.")
         if re.search(r"^\s*privileged\s*:\s*true", compose, re.M):
             falha("o `docker-compose.yml` usa `privileged: true`, que não é permitido.")
         if re.search(r"network_mode\s*:\s*[\"']?host", compose):
             falha("o `docker-compose.yml` usa `network_mode: host`, que não é permitido.")
 
-        if isinstance(info, dict) and info.get("imagem_docker"):
-            if str(info["imagem_docker"]) not in compose:
-                avisos.append("a `imagem_docker` do `info.json` não aparece no "
-                              "`docker-compose.yml`. Confira se são a mesma tag.")
+        if isinstance(info, dict):
+            for campo in ("imagem_api", "imagem_web"):
+                if info.get(campo) and str(info[campo]) not in compose:
+                    avisos.append(f"a `{campo}` do `info.json` não aparece no "
+                                  "`docker-compose.yml`. Confira se são a mesma tag.")
 
     # ------------------------------------------------------------- README
     readme = baixar(repo_head, sha, f"{base}/README.md")
@@ -176,7 +182,7 @@ def main():
                   + ", ".join(f"**{m}**" for m in ausentes))
         if len(readme.split()) < 150:
             falha(f"o `README.md` tem {len(readme.split())} palavras. As três respostas "
-                  "pedem de 5 a 15 linhas cada — isso parece incompleto.")
+                  "pedem de 5 a 15 linhas cada, então isso parece incompleto.")
 
     return concluir(identificador)
 
@@ -193,7 +199,7 @@ def concluir(identificador):
             "",
             "Isto confere só o formato: os arquivos obrigatórios, o `info.json`, o "
             "`docker-compose.yml` e as perguntas respondidas. O prazo, os testes de rota e a "
-            "revisão do código são conferidos depois, fora deste repositório — o resultado "
+            "revisão do código são conferidos depois, fora deste repositório, e o resultado "
             "não aparece aqui.",
             "",
             "Enquanto estiver dentro do prazo, você pode continuar dando push: vale sempre o "
@@ -209,7 +215,7 @@ def concluir(identificador):
         linhas += [f"- {p}" for p in problemas]
         linhas += [
             "",
-            "Corrija e dê push neste mesmo branch — a triagem roda de novo sozinha. As regras "
+            "Corrija e dê push neste mesmo branch, que a triagem roda de novo sozinha. As regras "
             "completas estão em [`INSTRUCOES.md`](../blob/main/INSTRUCOES.md).",
         ]
 

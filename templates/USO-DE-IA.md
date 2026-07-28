@@ -34,5 +34,5 @@ Decisões que foram suas: correções, integrações, testes, escolhas diante da
 
 ## O que ainda não domino
 
-Trechos que você não explicaria linha a linha hoje. Honestidade aqui conta a favor — e é bem
+Trechos que você não explicaria linha a linha hoje. Honestidade aqui conta a favor, e é bem
 melhor do que descobrir isso ao vivo na entrevista.
