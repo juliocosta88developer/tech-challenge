@@ -6,21 +6,22 @@ As regras completas estão em [`INSTRUCOES.md`](../INSTRUCOES.md). Aqui é o rot
 
 ```bash
 git clone https://github.com/4Tech-Digital-Solutions/tech-challenge.git
-cd tech-challenge/base/backend-dotnet
+cd tech-challenge/base
 docker compose up --build
 ```
 
-Confira que a API respondeu:
+Confira que a API respondeu e abra a interface:
 
 ```bash
 curl http://localhost:9999/health
 curl http://localhost:9999/planos
+open http://localhost:4200
 ```
 
 ## 2. Veja o estado da suíte
 
 ```bash
-dotnet test
+cd backend-dotnet && dotnet test
 ```
 
 Parte passa, parte falha. As falhas são o seu mapa: algumas apontam defeito no código
@@ -29,12 +30,15 @@ vermelho apontando. Alguns só aparecem lendo a [`SPEC.md`](../SPEC.md) e o cód
 
 ## 3. Crie o seu repositório
 
-O desafio não usa fork. Crie um repositório público seu e leve o conteúdo de
-`base/backend-dotnet/` para lá:
+O desafio não usa fork. Crie um repositório público seu e leve o conteúdo de `base/`
+para lá:
 
 ```bash
 cd ../..                       # raiz do clone
-cp -r base/backend-dotnet ~/desafio-4tech
+mkdir ~/desafio-4tech
+cp -r base/backend-dotnet ~/desafio-4tech/api
+cp -r base/frontend-angular ~/desafio-4tech/web
+cp base/docker-compose.yml ~/desafio-4tech/
 cd ~/desafio-4tech
 git init -b main
 git add .
@@ -42,6 +46,8 @@ git commit -m "Ponto de partida do desafio"
 git remote add origin https://github.com/<seu-usuario>/desafio-4tech.git
 git push -u origin main
 ```
+
+Ajuste os caminhos de `build:` no `docker-compose.yml` para as pastas novas.
 
 Trabalhe com commits pequenos e mensagens que expliquem o porquê. O histórico é lido na
 avaliação e vira assunto de entrevista.
@@ -55,19 +61,11 @@ Enquanto trabalha, vá preenchendo o `DECISOES.md`. É bem mais fácil registrar
 reconstruir de memória no último dia. Os modelos de `DECISOES.md` e `USO-DE-IA.md` estão em
 [`../templates/`](../templates/).
 
-## 5. Construa a interface web
+## 5. Termine a interface web
 
-Siga a [`SPEC-FRONTEND.md`](../SPEC-FRONTEND.md). O escopo é pequeno: listagem com filtros e
-paginação, mais o formulário de cadastro e edição.
-
-Guarde o projeto Angular no mesmo repositório, em uma pasta separada. Alguma coisa assim
-funciona bem:
-
-```
-desafio-4tech/
-├── api/     (o que veio de base/backend-dotnet)
-└── web/     (o projeto Angular)
-```
+Siga a [`SPEC-FRONTEND.md`](../SPEC-FRONTEND.md). A listagem de Planos já vem funcionando e
+serve de referência do padrão. O que falta é a parte de Beneficiários: listagem com filtros
+combináveis e paginação, mais o formulário de cadastro e edição.
 
 ## 6. Publique as imagens
 

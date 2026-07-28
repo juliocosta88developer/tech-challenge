@@ -4,7 +4,7 @@
 > fica no repositório para consulta. A sua entrega vai em
 > `participantes/<seu-identificador>/`.
 
-Repositório com o código: https://github.com/mariasouza/desafio-4tech
+Repositório com o código: https://github.com/robsoncalixto/desafio-4tech
 
 ## O que eu fiz
 

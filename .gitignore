@@ -27,3 +27,5 @@ TestResults/
 Thumbs.db
 
 .claude/
+# Artefatos de ferramenta local
+.playwright-mcp/

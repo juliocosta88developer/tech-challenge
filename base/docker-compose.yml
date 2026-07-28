@@ -1,6 +1,12 @@
+# Ambiente de desenvolvimento do código base.
+#
+# Sobe a API, o banco e a interface web compilando o código local. O compose da sua entrega é
+# diferente: ele usa `image:` apontando para as imagens que você publicou no Docker Hub.
+# Veja participantes/exemplo/docker-compose.yml.
+
 services:
   api:
-    build: .
+    build: ./backend-dotnet
     ports:
       - "9999:8080"
     environment:
@@ -8,6 +14,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend-angular
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
     restart: unless-stopped
 
   postgres:

@@ -6,6 +6,8 @@ using Desafio.Api.Infraestrutura;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+const string PoliticaDaWeb = "web";
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
@@ -15,6 +17,14 @@ builder.Services.AddDbContext<AppDbContext>(opcoes =>
     opcoes.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
 
 builder.Services.AddScoped<PlanoServico>();
+
+// A interface web roda em outra origem (porta 4200) e o navegador bloqueia a chamada sem isto.
+builder.Services.AddCors(opcoes => opcoes.AddPolicy(
+    PoliticaDaWeb,
+    politica => politica
+        .WithOrigins("http://localhost:4200")
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
 
 builder.Services
     .AddControllers()
@@ -40,6 +50,8 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 app.UseMiddleware<TratamentoDeErroMiddleware>();
+
+app.UseCors(PoliticaDaWeb);
 
 app.UseSwagger();
 app.UseSwaggerUI(opcoes => opcoes.RoutePrefix = "swagger");

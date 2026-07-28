@@ -1,6 +1,6 @@
 # Desafio Técnico 4Tech
 
-A 4Tech constrói sistemas para o setor de saúde. Trabalhamos com integrações críticas, dados
+A 4Tech constrói sistemas para diversos setores. Trabalhamos com integrações críticas, dados
 sensíveis e aplicações que precisam funcionar em produção, não em demo.
 
 Este desafio se parece com o trabalho real do time. Você não vai criar um CRUD do zero, vai
@@ -33,11 +33,12 @@ vermelha.
 | [`docs/CRITERIOS.md`](docs/CRITERIOS.md) | como a entrega é avaliada |
 | [`docs/FAQ.md`](docs/FAQ.md) | dúvidas frequentes |
 | [`base/backend-dotnet/`](base/backend-dotnet/) | o código base da API |
+| [`base/frontend-angular/`](base/frontend-angular/) | o código base da interface web |
 
-Para rodar o código base agora:
+Para subir o código base agora, API, banco e interface web juntos:
 
 ```bash
-cd base/backend-dotnet
+cd base
 docker compose up --build
 curl http://localhost:9999/health
 ```
