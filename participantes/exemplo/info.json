@@ -1,9 +1,13 @@
 {
   "identificador": "exemplo",
-  "nome": "Maria Souza",
-  "email": "maria.souza@exemplo.com",
-  "repositorio_fonte": "https://github.com/robsoncalixto/desafio-4tech",
-  "imagem_api": "robsoncalixto/desafio-4tech-api:1.0.0",
-  "imagem_web": "robsoncalixto/desafio-4tech-web:1.0.0",
-  "stack": ["dotnet-10", "postgres-17", "angular-20"]
+  "nome": "Codigo base empacotado",
+  "email": "tech@4tech.com.br",
+  "repositorio_fonte": "https://github.com/4Tech-Digital-Solutions/tech-challenge",
+  "imagem_api": "robsoncalixto/desafio-4tech-api:base",
+  "imagem_web": "robsoncalixto/desafio-4tech-web:base",
+  "stack": [
+    "dotnet-10",
+    "postgres-17",
+    "angular-20"
+  ]
 }
