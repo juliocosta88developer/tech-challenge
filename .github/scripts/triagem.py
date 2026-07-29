@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Portão 0: triagem estrutural da entrega.
+Etapa 0: triagem estrutural da entrega.
 
     python3 .github/scripts/triagem.py --pr <numero>
 

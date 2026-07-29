@@ -1,6 +1,6 @@
 name: Triagem da entrega
 
-# Portão 0: confere apenas o FORMATO da entrega e comenta no PR.
+# Etapa 0: confere apenas o FORMATO da entrega e comenta no PR.
 #
 # Roda com `pull_request_target` porque precisa de permissão para comentar e rotular, o que
 # `pull_request` vindo de fork não tem. Isso exige uma regra que não pode ser quebrada:
