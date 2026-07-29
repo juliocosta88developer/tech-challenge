@@ -9,8 +9,8 @@ name: Triagem da entrega
 #
 # O checkout é da branch base (código nosso, revisado). Os três arquivos da entrega são
 # baixados pela API e tratados como dado, lidos e nunca rodados. Nenhum `docker compose up`,
-# nenhum build, nenhum script do candidato. Subir a aplicação do candidato é código
-# arbitrário e acontece só na esteira privada, em runner isolado e sem secrets.
+# nenhum build, nenhum script do candidato. Subir a aplicação da entrega é executar código
+# arbitrário, e isso acontece em outro lugar, em runner isolado e sem secrets.
 
 on:
   pull_request_target:

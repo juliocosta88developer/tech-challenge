@@ -9,7 +9,8 @@ absolutamente nada vindo do Pull Request: os três arquivos são baixados pela A
 como dado, nunca como código. É por isso que este passo pode rodar no repositório público
 com permissão de escrita em comentários.
 
-Prazo, testes de rota e revisão de código ficam na esteira privada.
+Prazo, testes de rota e revisão de código são conferidos depois, fora deste
+repositório.
 
 Escreve o comentário em `comentario.md` e o veredito em `resultado.json`.
 """
