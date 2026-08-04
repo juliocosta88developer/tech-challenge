@@ -1,0 +1,13 @@
+{
+  "identificador": "juliocosta88developer",
+  "nome": "Júlio Costa",
+  "email": "jc.andrade_88@hotmail.com",
+  "repositorio_fonte": "https://github.com/juliocosta88developer/tech-challenge",
+  "imagem_api": "juliocosta88developer/desafio-4tech-api:1.0.0",
+  "imagem_web": "juliocosta88developer/desafio-4tech-web:1.0.0",
+  "stack": [
+    "dotnet-10",
+    "postgres-17",
+    "angular-20"
+  ]
+}
